@@ -183,6 +183,18 @@ The test suite validates API health, root, prediction, model metrics, prediction
 pytest
 ```
 
+## Code Quality
+
+Development tooling is configured in `pyproject.toml`. Install the development dependencies to run linting and formatting checks:
+
+```bash
+python -m pip install -r requirements-dev.txt
+ruff format --check .
+ruff check .
+```
+
+GitHub Actions runs dataset generation, model training, Ruff checks, and tests on every push or pull request to `main`.
+
 ## Screenshots
 
 Screenshots can be added here after running the dashboard locally.
@@ -202,16 +214,3 @@ Screenshots can be added here after running the dashboard locally.
 - Add model monitoring and drift detection.
 - Add CI checks and deployment workflow.
 - Add authentication and audit logging for production API use.
-
-## Interview Talking Points
-
-"I built this project because in application support environments, SLA breaches are expensive and often preventable. The goal was not only to train a model, but to create an end-to-end decision-support system with an API and dashboard."
-
-Useful points to discuss:
-
-- Recall matters because missing a high-risk ticket can lead directly to SLA breach, escalation, and customer impact.
-- Data leakage was avoided by excluding `resolution_time_hours`, because that value is only known after the ticket is resolved.
-- Categorical features were encoded with `OneHotEncoder` inside a `ColumnTransformer`, which keeps preprocessing reproducible between training and inference.
-- The trained model and preprocessor are persisted with joblib and served through FastAPI.
-- The dashboard translates the model into business-facing KPIs and a practical prediction form.
-- In production, this should be improved with real ITSM data, threshold calibration, monitoring, access control, and feedback loops from resolved incidents.

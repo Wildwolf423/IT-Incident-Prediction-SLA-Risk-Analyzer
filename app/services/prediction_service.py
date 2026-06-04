@@ -1,3 +1,5 @@
+from typing import Any
+
 import pandas as pd
 
 from app.api.schemas import IncidentRequest, PredictionResponse
@@ -29,7 +31,7 @@ def predict_sla_risk(incident: IncidentRequest) -> PredictionResponse:
     )
 
 
-def get_feature_importance(top_n: int = 10) -> dict:
+def get_feature_importance(top_n: int = 10) -> dict[str, Any]:
     model, preprocessor = load_model_bundle()
     feature_names = get_feature_names(preprocessor)
 
@@ -55,7 +57,6 @@ def get_feature_importance(top_n: int = 10) -> dict:
         "available": True,
         "importance_type": importance_type,
         "top_features": [
-            {"feature": feature, "importance": round(float(score), 6)}
-            for feature, score in ranked
+            {"feature": feature, "importance": round(float(score), 6)} for feature, score in ranked
         ],
     }

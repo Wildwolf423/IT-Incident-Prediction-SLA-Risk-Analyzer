@@ -1,5 +1,6 @@
 import json
 from functools import lru_cache
+from typing import Any
 
 import joblib
 
@@ -22,7 +23,7 @@ def _missing_artifact_message() -> str:
 
 
 @lru_cache(maxsize=1)
-def load_model_bundle() -> tuple[object, object]:
+def load_model_bundle() -> tuple[Any, Any]:
     if not settings.model_path.exists() or not settings.preprocessor_path.exists():
         raise FileNotFoundError(_missing_artifact_message())
     model = joblib.load(settings.model_path)
@@ -31,7 +32,7 @@ def load_model_bundle() -> tuple[object, object]:
 
 
 @lru_cache(maxsize=1)
-def load_metrics() -> dict:
+def load_metrics() -> dict[str, Any]:
     if not settings.metrics_path.exists():
         raise FileNotFoundError(_missing_artifact_message())
     with settings.metrics_path.open("r", encoding="utf-8") as file:

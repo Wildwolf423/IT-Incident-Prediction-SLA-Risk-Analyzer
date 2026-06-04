@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-06-04T12:16:19.622493+00:00",
+  "generated_at": "2026-06-04T13:28:24.790335+00:00",
   "selected_model": "Logistic Regression",
   "selection_criteria": "Highest recall, then highest F1-score, then ROC-AUC.",
   "dataset": {
     "rows": 5000,
-    "breach_rate": 0.3674,
+    "breach_rate": 0.3562,
     "test_size": 0.2
   },
   "features": {
@@ -37,71 +37,71 @@
   },
   "models": {
     "Logistic Regression": {
-      "accuracy": 0.662,
-      "precision": 0.53,
-      "recall": 0.6975,
-      "f1_score": 0.6024,
-      "roc_auc": 0.7269,
+      "accuracy": 0.663,
+      "precision": 0.5201,
+      "recall": 0.691,
+      "f1_score": 0.5935,
+      "roc_auc": 0.7307,
       "confusion_matrix": [
         [
-          406,
+          417,
           227
         ],
         [
-          111,
-          256
+          110,
+          246
         ]
       ]
     },
     "Random Forest": {
-      "accuracy": 0.662,
-      "precision": 0.5346,
-      "recall": 0.6104,
-      "f1_score": 0.57,
-      "roc_auc": 0.7099,
+      "accuracy": 0.67,
+      "precision": 0.5337,
+      "recall": 0.5787,
+      "f1_score": 0.5553,
+      "roc_auc": 0.7141,
       "confusion_matrix": [
         [
-          438,
-          195
+          464,
+          180
         ],
         [
-          143,
-          224
+          150,
+          206
         ]
       ]
     },
     "Gradient Boosting": {
-      "accuracy": 0.678,
-      "precision": 0.5779,
-      "recall": 0.455,
-      "f1_score": 0.5091,
-      "roc_auc": 0.7139,
+      "accuracy": 0.686,
+      "precision": 0.5802,
+      "recall": 0.427,
+      "f1_score": 0.4919,
+      "roc_auc": 0.7185,
       "confusion_matrix": [
         [
-          511,
-          122
+          534,
+          110
         ],
         [
-          200,
-          167
+          204,
+          152
         ]
       ]
     }
   },
   "best_model_metrics": {
-    "accuracy": 0.662,
-    "precision": 0.53,
-    "recall": 0.6975,
-    "f1_score": 0.6024,
-    "roc_auc": 0.7269,
+    "accuracy": 0.663,
+    "precision": 0.5201,
+    "recall": 0.691,
+    "f1_score": 0.5935,
+    "roc_auc": 0.7307,
     "confusion_matrix": [
       [
-        406,
+        417,
         227
       ],
       [
-        111,
-        256
+        110,
+        246
       ]
     ]
   }

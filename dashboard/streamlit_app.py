@@ -1,38 +1,22 @@
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
 import pandas as pd
 import streamlit as st
-
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
 
 from app.api.schemas import IncidentRequest
 from app.core.config import settings
 from app.services.prediction_service import predict_sla_risk
-
-CATEGORY_SUBCATEGORY_OPTIONS = {
-    "Application": ["Login issue", "Slow performance", "Data sync failure", "Workflow error"],
-    "Network": ["VPN outage", "Packet loss", "Wi-Fi issue", "DNS failure"],
-    "Security": ["Access review", "Suspicious login", "Malware alert", "Phishing report"],
-    "Hardware": ["Laptop failure", "Peripheral issue", "Printer offline", "Disk warning"],
-    "Database": ["Query timeout", "Backup failure", "Replication lag", "Connection pool"],
-    "Service Request": ["Access request", "Software install", "Password reset", "New starter"],
-}
-
-ASSIGNMENT_GROUPS = [
-    "Application Support",
-    "Network Operations",
-    "Security Operations",
-    "Workplace Support",
-    "Database Administration",
-    "Service Desk",
-]
-
-DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+from shared.domain import (
+    ASSIGNMENT_GROUP_OPTIONS,
+    CATEGORY_SUBCATEGORIES,
+    CHANNEL_OPTIONS,
+    CUSTOMER_TYPE_OPTIONS,
+    DAY_OPTIONS,
+    IMPACT_OPTIONS,
+    PRIORITY_OPTIONS,
+    URGENCY_OPTIONS,
+    WEEKEND_DAYS,
+)
 
 
 @st.cache_data
@@ -56,7 +40,7 @@ def render_kpis(data: pd.DataFrame) -> None:
 def render_charts(data: pd.DataFrame) -> None:
     col1, col2 = st.columns(2)
     category_rate = data.groupby("category")["sla_breached"].mean().sort_values(ascending=False)
-    priority_rate = data.groupby("priority")["sla_breached"].mean().reindex(["Critical", "High", "Medium", "Low"])
+    priority_rate = data.groupby("priority")["sla_breached"].mean().reindex(PRIORITY_OPTIONS)
     col1.subheader("SLA breach rate by category")
     col1.bar_chart(category_rate)
     col2.subheader("SLA breach rate by priority")
@@ -68,7 +52,7 @@ def render_charts(data: pd.DataFrame) -> None:
         .mean()
         .sort_values(ascending=False)
     )
-    volume_by_day = data["created_day_of_week"].value_counts().reindex(DAYS)
+    volume_by_day = data["created_day_of_week"].value_counts().reindex(DAY_OPTIONS)
     col3.subheader("Avg resolution time by assignment group")
     col3.bar_chart(resolution_by_group)
     col4.subheader("Ticket volume by day of week")
@@ -80,29 +64,33 @@ def render_prediction_form() -> None:
 
     with st.form("incident_form"):
         col1, col2, col3 = st.columns(3)
-        category = col1.selectbox("Category", list(CATEGORY_SUBCATEGORY_OPTIONS.keys()))
-        subcategory = col2.selectbox("Subcategory", CATEGORY_SUBCATEGORY_OPTIONS[category])
-        priority = col3.selectbox("Priority", ["Critical", "High", "Medium", "Low"], index=1)
+        category = col1.selectbox("Category", tuple(CATEGORY_SUBCATEGORIES))
+        subcategory = col2.selectbox("Subcategory", CATEGORY_SUBCATEGORIES[category])
+        priority = col3.selectbox("Priority", PRIORITY_OPTIONS, index=1)
 
         col4, col5, col6 = st.columns(3)
-        impact = col4.selectbox("Impact", ["High", "Medium", "Low"], index=1)
-        urgency = col5.selectbox("Urgency", ["High", "Medium", "Low"], index=0)
-        assignment_group = col6.selectbox("Assignment group", ASSIGNMENT_GROUPS)
+        impact = col4.selectbox("Impact", IMPACT_OPTIONS, index=1)
+        urgency = col5.selectbox("Urgency", URGENCY_OPTIONS, index=0)
+        assignment_group = col6.selectbox("Assignment group", ASSIGNMENT_GROUP_OPTIONS)
 
         col7, col8, col9 = st.columns(3)
-        channel = col7.selectbox("Channel", ["Portal", "Email", "Phone", "Monitoring", "Chat"])
-        created_day = col8.selectbox("Created day", DAYS)
+        channel = col7.selectbox("Channel", CHANNEL_OPTIONS)
+        created_day = col8.selectbox("Created day", DAY_OPTIONS)
         created_hour = col9.slider("Created hour", 0, 23, 9)
 
         col10, col11, col12 = st.columns(3)
         reassignments = col10.number_input("Reassignments", min_value=0, max_value=20, value=3)
         updates = col11.number_input("Updates", min_value=0, max_value=50, value=5)
-        customer_type = col12.selectbox("Customer type", ["Internal", "External", "Executive", "Partner"])
+        customer_type = col12.selectbox("Customer type", CUSTOMER_TYPE_OPTIONS)
 
         col13, col14, col15 = st.columns(3)
         affected_users = col13.number_input("Affected users", min_value=1, max_value=500, value=25)
-        previous_incidents = col14.number_input("Previous service incidents", min_value=0, max_value=100, value=12)
-        sla_target = col15.number_input("SLA target hours", min_value=1.0, max_value=168.0, value=8.0)
+        previous_incidents = col14.number_input(
+            "Previous service incidents", min_value=0, max_value=100, value=12
+        )
+        sla_target = col15.number_input(
+            "SLA target hours", min_value=1.0, max_value=168.0, value=8.0
+        )
 
         submitted = st.form_submit_button("Predict risk")
 
@@ -117,7 +105,7 @@ def render_prediction_form() -> None:
             channel=channel,
             created_hour=created_hour,
             created_day_of_week=created_day,
-            is_weekend=created_day in {"Saturday", "Sunday"},
+            is_weekend=created_day in WEEKEND_DAYS,
             number_of_reassignments=reassignments,
             number_of_updates=updates,
             customer_type=customer_type,

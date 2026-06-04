@@ -71,7 +71,9 @@ def coerce_feature_types(features: pd.DataFrame) -> pd.DataFrame:
 
 
 def split_features_target(data: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
-    missing = [column for column in REQUIRED_FEATURES + [TARGET_COLUMN] if column not in data.columns]
+    missing = [
+        column for column in REQUIRED_FEATURES + [TARGET_COLUMN] if column not in data.columns
+    ]
     if missing:
         raise ValueError(f"Dataset is missing required columns: {missing}")
     features = coerce_feature_types(data[REQUIRED_FEATURES])

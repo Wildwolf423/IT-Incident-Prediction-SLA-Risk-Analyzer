@@ -1,27 +1,24 @@
 from collections.abc import Mapping
 
-LOW_RISK_THRESHOLD = 0.35
-HIGH_RISK_THRESHOLD = 0.65
-
-RECOMMENDATIONS = {
-    "Low": "Handle through normal support process.",
-    "Medium": "Prioritize ticket and review assignment group.",
-    "High": "Escalate to second-level support and monitor closely.",
-}
-
-RISKY_CATEGORIES = {"Application", "Network", "Security"}
+from shared.domain import (
+    HIGH_RISK_THRESHOLD,
+    LOW_RISK_THRESHOLD,
+    RECOMMENDATIONS,
+    RISKY_CATEGORIES,
+    RiskLevel,
+)
 
 
-def get_risk_level(probability: float) -> str:
+def get_risk_level(probability: float) -> RiskLevel:
     if probability < LOW_RISK_THRESHOLD:
-        return "Low"
+        return RiskLevel.LOW
     if probability < HIGH_RISK_THRESHOLD:
-        return "Medium"
-    return "High"
+        return RiskLevel.MEDIUM
+    return RiskLevel.HIGH
 
 
-def get_recommendation(risk_level: str) -> str:
-    return RECOMMENDATIONS[risk_level]
+def get_recommendation(risk_level: RiskLevel | str) -> str:
+    return RECOMMENDATIONS[str(risk_level)]
 
 
 def get_reason_codes(incident: Mapping[str, object], probability: float) -> list[str]:

@@ -1,27 +1,9 @@
 from fastapi.testclient import TestClient
 
 from app.main import app
+from shared.domain import SAMPLE_INCIDENT
 
 client = TestClient(app)
-
-SAMPLE_INCIDENT = {
-    "category": "Application",
-    "subcategory": "Login issue",
-    "priority": "High",
-    "impact": "Medium",
-    "urgency": "High",
-    "assignment_group": "Application Support",
-    "channel": "Portal",
-    "created_hour": 9,
-    "created_day_of_week": "Monday",
-    "is_weekend": False,
-    "number_of_reassignments": 3,
-    "number_of_updates": 5,
-    "customer_type": "Internal",
-    "affected_users": 25,
-    "previous_incidents_for_service": 12,
-    "sla_target_hours": 8,
-}
 
 
 def test_root_endpoint() -> None:
@@ -60,3 +42,30 @@ def test_model_metrics_endpoint() -> None:
     assert "models" in payload
     assert "best_model_metrics" in payload
     assert "recall" in payload["best_model_metrics"]
+
+
+def test_feature_importance_endpoint() -> None:
+    response = client.get("/feature-importance")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["available"] is True
+    assert payload["importance_type"]
+    assert len(payload["top_features"]) <= 10
+    assert {"feature", "importance"} <= set(payload["top_features"][0])
+
+
+def test_prediction_endpoint_rejects_invalid_category() -> None:
+    invalid_incident = {**SAMPLE_INCIDENT, "category": "Facilities"}
+
+    response = client.post("/predict-sla-risk", json=invalid_incident)
+
+    assert response.status_code == 422
+
+
+def test_prediction_endpoint_rejects_invalid_hour() -> None:
+    invalid_incident = {**SAMPLE_INCIDENT, "created_hour": 24}
+
+    response = client.post("/predict-sla-risk", json=invalid_incident)
+
+    assert response.status_code == 422

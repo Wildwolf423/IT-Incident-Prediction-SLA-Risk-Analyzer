@@ -1,27 +1,29 @@
 from dataclasses import dataclass
 from pathlib import Path
 
+from shared.paths import METRICS_PATH, MODEL_PATH, PREPROCESSOR_PATH, PROJECT_ROOT, RAW_DATA_PATH
+
 
 @dataclass(frozen=True)
 class Settings:
     project_name: str = "IT Incident Prediction & SLA Risk Analyzer"
-    project_root: Path = Path(__file__).resolve().parents[2]
+    project_root: Path = PROJECT_ROOT
 
     @property
     def model_path(self) -> Path:
-        return self.project_root / "ml" / "artifacts" / "sla_model.joblib"
+        return MODEL_PATH
 
     @property
     def preprocessor_path(self) -> Path:
-        return self.project_root / "ml" / "artifacts" / "preprocessor.joblib"
+        return PREPROCESSOR_PATH
 
     @property
     def metrics_path(self) -> Path:
-        return self.project_root / "ml" / "artifacts" / "metrics.json"
+        return METRICS_PATH
 
     @property
     def raw_data_path(self) -> Path:
-        return self.project_root / "ml" / "data" / "raw" / "incidents.csv"
+        return RAW_DATA_PATH
 
 
 settings = Settings()
