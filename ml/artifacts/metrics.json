@@ -1,0 +1,108 @@
+{
+  "generated_at": "2026-06-04T12:16:19.622493+00:00",
+  "selected_model": "Logistic Regression",
+  "selection_criteria": "Highest recall, then highest F1-score, then ROC-AUC.",
+  "dataset": {
+    "rows": 5000,
+    "breach_rate": 0.3674,
+    "test_size": 0.2
+  },
+  "features": {
+    "categorical": [
+      "category",
+      "subcategory",
+      "priority",
+      "impact",
+      "urgency",
+      "assignment_group",
+      "channel",
+      "created_day_of_week",
+      "customer_type"
+    ],
+    "numeric": [
+      "created_hour",
+      "is_weekend",
+      "number_of_reassignments",
+      "number_of_updates",
+      "affected_users",
+      "previous_incidents_for_service",
+      "sla_target_hours"
+    ],
+    "transformed_feature_count": 69,
+    "excluded_to_avoid_leakage": [
+      "incident_id",
+      "resolution_time_hours",
+      "sla_breached"
+    ]
+  },
+  "models": {
+    "Logistic Regression": {
+      "accuracy": 0.662,
+      "precision": 0.53,
+      "recall": 0.6975,
+      "f1_score": 0.6024,
+      "roc_auc": 0.7269,
+      "confusion_matrix": [
+        [
+          406,
+          227
+        ],
+        [
+          111,
+          256
+        ]
+      ]
+    },
+    "Random Forest": {
+      "accuracy": 0.662,
+      "precision": 0.5346,
+      "recall": 0.6104,
+      "f1_score": 0.57,
+      "roc_auc": 0.7099,
+      "confusion_matrix": [
+        [
+          438,
+          195
+        ],
+        [
+          143,
+          224
+        ]
+      ]
+    },
+    "Gradient Boosting": {
+      "accuracy": 0.678,
+      "precision": 0.5779,
+      "recall": 0.455,
+      "f1_score": 0.5091,
+      "roc_auc": 0.7139,
+      "confusion_matrix": [
+        [
+          511,
+          122
+        ],
+        [
+          200,
+          167
+        ]
+      ]
+    }
+  },
+  "best_model_metrics": {
+    "accuracy": 0.662,
+    "precision": 0.53,
+    "recall": 0.6975,
+    "f1_score": 0.6024,
+    "roc_auc": 0.7269,
+    "confusion_matrix": [
+      [
+        406,
+        227
+      ],
+      [
+        111,
+        256
+      ]
+    ]
+  }
+}
